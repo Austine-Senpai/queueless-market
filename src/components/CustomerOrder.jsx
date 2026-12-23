@@ -115,7 +115,7 @@ export default function CustomerOrder({ order }) {
                   inline
                   options={[
                     { value: "accepted", label: "Accept" },
-                    { value: "declined", label: "No, leave it out" },
+                    { value: "declined", label: "Leave it out" },
                   ]}
                   value={decisions[line.id]}
                   onChange={(value) => setDecisions({ ...decisions, [line.id]: value })}

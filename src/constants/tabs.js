@@ -11,7 +11,7 @@ export function useTabOptions() {
     tabBarActiveTintColor: colors.primary,
     tabBarInactiveTintColor: colors.muted,
     tabBarStyle: { height: 62 + insets.bottom, paddingTop: 4, paddingBottom: 6 + insets.bottom },
-    tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
+    tabBarLabelStyle: { fontSize: 12, lineHeight: 17, fontWeight: "600" },
     tabBarBadgeStyle: { backgroundColor: colors.attention, color: colors.text, fontWeight: "700" },
   };
 }

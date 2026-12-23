@@ -40,19 +40,24 @@ export function MarketProvider({ children }) {
 
   // ---------- Loading and saving ----------
 
-  async function load() {
-    setLoadError(false);
+  function open(saved) {
     try {
-      const saved = await AsyncStorage.getItem(STORAGE_KEY);
       update(saved ? JSON.parse(saved) : createSampleData(Date.now()));
+      setLoadError(false);
       tick(); // settle anything that expired while the app was closed
     } catch {
-      setLoadError(true);
+      setLoadError(true); // the saved text is damaged
     }
   }
 
+  function load() {
+    return AsyncStorage.getItem(STORAGE_KEY).then(open, () => setLoadError(true));
+  }
+
+  // Runs once, when the app opens.
   useEffect(() => {
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -68,6 +73,8 @@ export function MarketProvider({ children }) {
   useEffect(() => {
     const timer = setInterval(tick, TICK);
     return () => clearInterval(timer);
+    // One timer is enough: tick reads the newest data from `latest`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Moves the clock on and settles every deadline that has passed.

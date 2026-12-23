@@ -168,7 +168,7 @@ export function replyToChanges(order, decisions, now) {
  * customer chose "keep what is available" and then did not reply.
  *
  * TODO (Augustine): this is a business decision, so make it yours.
- * Right now ONE remaining item is enough. See docs/DEFENCE_GUIDE.md.
+ * Right now ONE remaining item is enough (BR-09 and question Q5 in the SRS).
  *
  * @returns {boolean} true to continue with a smaller order, false to expire it
  */
