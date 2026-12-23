@@ -4,7 +4,7 @@ import { submitOrder } from "../logic/marketRules";
 
 const HOUR = 60 * 60 * 1000;
 
-function makeItems(stallId, rows) {
+function makeItems(stallId, rows, isCooked = false) {
   return rows.map(([name, unit, price, available = true], index) => ({
     id: `${stallId}-item-${index + 1}`,
     stallId,
@@ -12,6 +12,8 @@ function makeItems(stallId, rows) {
     unit,
     price,
     available,
+    runningLow: false,
+    isCooked,
   }));
 }
 
@@ -53,7 +55,7 @@ export function createSampleData(now) {
         ["Egusi soup", "per bowl", 2500],
         ["Pounded yam", "per wrap", 900],
         ["Moi moi", "per wrap", 700],
-      ]),
+      ], true),
       ...makeItems("stall-3", [
         ["Local rice", "per kg", 1900],
         ["Brown beans", "per kg", 2100],

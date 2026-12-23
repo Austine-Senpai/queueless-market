@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Pressable, Switch, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import Button from "../../components/Button";
+import CheckBox from "../../components/CheckBox";
 import EmptyState from "../../components/EmptyState";
 import Notice from "../../components/Notice";
 import Screen from "../../components/Screen";
@@ -26,8 +27,8 @@ export default function Catalogue() {
 
   const mine = items.filter((item) => item.stallId === ownStall.id);
 
-  async function toggle(item) {
-    const result = await saveItem(item.id, { available: !item.available });
+  async function change(item, changes) {
+    const result = await saveItem(item.id, changes);
     setError(result.ok ? "" : result.error);
   }
 
@@ -39,35 +40,46 @@ export default function Catalogue() {
     <Screen>
       <Notice kind="error" text={error} />
       {mine.length > 0 && (
-        <Text style={styles.muted}>Switch an item off as soon as it runs out. Tap a name to edit it.</Text>
+        <Text style={styles.muted}>Switch an item off as soon as it runs out. Tick Running low to warn customers before then. Tap a name to edit it.</Text>
       )}
       <Button title="Add an item" onPress={() => open("new")} />
       <View style={{ height: 16 }} />
 
       {mine.map((item) => (
-        <View key={item.id} style={[styles.card, styles.row]}>
-          <Pressable
-            style={[styles.fill, { minHeight: 48, justifyContent: "center" }]}
-            onPress={() => open(item.id)}
-            accessibilityRole="button"
-            accessibilityLabel={`Edit ${item.name}`}
-          >
-            <Text style={styles.strong}>{item.name}</Text>
-            <Text style={styles.muted}>
-              {formatNaira(item.price)} {item.unit}
-            </Text>
-          </Pressable>
-          <View style={{ alignItems: "center" }}>
-            <Switch
-              value={item.available}
-              onValueChange={() => toggle(item)}
-              accessibilityLabel={`${item.name} available`}
-              trackColor={{ true: colors.primary, false: colors.border }}
-              thumbColor={colors.card}
-              activeThumbColor={colors.card}
-            />
-            <Text style={styles.muted}>{item.available ? "Available" : "Run out"}</Text>
+        <View key={item.id} style={styles.card}>
+          <View style={styles.row}>
+            <Pressable
+              style={[styles.fill, { minHeight: 48, justifyContent: "center" }]}
+              onPress={() => open(item.id)}
+              accessibilityRole="button"
+              accessibilityLabel={`Edit ${item.name}`}
+            >
+              <Text style={styles.strong}>{item.name}</Text>
+              <Text style={styles.muted}>
+                {formatNaira(item.price)} {item.unit}
+              </Text>
+            </Pressable>
+            <View style={{ alignItems: "center" }}>
+              <Switch
+                value={item.available}
+                // New stock has arrived or none is left, so "low" no longer applies.
+                onValueChange={(available) => change(item, { available, runningLow: false })}
+                accessibilityLabel={`${item.name} available`}
+                trackColor={{ true: colors.primary, false: colors.border }}
+                thumbColor={colors.card}
+                activeThumbColor={colors.card}
+              />
+              <Text style={styles.muted}>{item.available ? "Available" : "Run out"}</Text>
+            </View>
           </View>
+          {item.available && (
+            <CheckBox
+              label="Running low"
+              name={`${item.name} running low`}
+              checked={Boolean(item.runningLow)}
+              onChange={(runningLow) => change(item, { runningLow })}
+            />
+          )}
         </View>
       ))}
       {mine.length === 0 && (

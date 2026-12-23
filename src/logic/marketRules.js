@@ -84,6 +84,7 @@ export function submitOrder(data, request, now) {
         name: item.name,
         unit: item.unit,
         unitPrice: item.price,
+        isCooked: Boolean(item.isCooked),
         quantity: line.quantity,
         available: true,
         substitute: null,

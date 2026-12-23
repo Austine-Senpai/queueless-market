@@ -41,6 +41,11 @@ test("unavailable and deleted items are both reported", () => {
   assert.deepEqual(types, ["unavailable", "unavailable"]);
 });
 
+test("an item that is running low can still be ordered", () => {
+  const market = editItem(makeMarket(), "rice", { runningLow: true });
+  assert.equal(submitOrder(market, makeRequest(), NOW).ok, true);
+});
+
 test("a closed stall takes no orders", () => {
   const market = makeMarket();
   market.stalls[0].isOpen = false;
@@ -57,11 +62,11 @@ test("quantity boundaries: 1 and 50 pass; 0, 51 and 1.5 fail", () => {
   assert.deepEqual([1, 50, 0, 51, 1.5].map(tryQuantity), [true, true, false, false, false]);
 });
 
-test("an order saved offline is sent once, and its 10 minutes start on sending", () => {
+test("an order saved offline is sent once, and its 15 minutes start on sending", () => {
   const market = { ...makeMarket(), outbox: [makeRequest()] };
   const sent = sendOutbox(market, "c1", NOW + minutes(30));
   assert.equal(sent.outbox.length, 0);
-  assert.equal(sent.orders[0].vendorReplyBy, NOW + minutes(40));
+  assert.equal(sent.orders[0].vendorReplyBy, NOW + minutes(45));
   assert.equal(sendOutbox(sent, "c1", NOW + minutes(31)).orders.length, 1);
 });
 
@@ -89,5 +94,5 @@ test("an offline order whose collection time has passed is held", () => {
 test("nothing expired: the same data object comes back", () => {
   const { data } = submitOrder(makeMarket(), makeRequest(), NOW);
   assert.equal(applyAllDeadlines(data, NOW + minutes(1)), data);
-  assert.equal(applyAllDeadlines(data, NOW + minutes(10)).orders[0].status, "EXPIRED");
+  assert.equal(applyAllDeadlines(data, NOW + minutes(15)).orders[0].status, "EXPIRED");
 });

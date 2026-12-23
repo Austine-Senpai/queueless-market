@@ -61,7 +61,10 @@ export default function Stalls() {
           </Text>
           {matches.map((item) => (
             <View key={item.id} style={[styles.row, { marginTop: 6 }]}>
-              <Text style={styles.text}>{item.name}</Text>
+              <View style={styles.fill}>
+                <Text style={styles.text}>{item.name}</Text>
+                {item.runningLow && <Text style={styles.warning}>Running low</Text>}
+              </View>
               <Text style={styles.money}>
                 {formatNaira(item.price)} {item.unit}
               </Text>

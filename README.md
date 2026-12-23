@@ -16,7 +16,7 @@ npx expo start
 - **In a browser:** press `w`.
 
 ```
-npm test        # 34 tests of the order rules
+npm test        # 37 tests of the order rules
 npm run lint    # code checks
 ```
 
@@ -32,7 +32,7 @@ All people and numbers are made up. Tap an account on the sign-in page to fill i
 | Iya Pot Owner | Vendor | 08000000004 | 4444 |
 | Corner Store Owner | Vendor, stall is closed | 08000000005 | 5555 |
 
-Order #1001 has a 10-minute limit from the first time the app opens. To start again: Account > Demo tools > Reset sample data.
+Order #1001 has a 15-minute limit from the first time the app opens. To start again: Account > Demo tools > Reset sample data.
 
 ## Show the main scenario
 

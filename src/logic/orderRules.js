@@ -5,9 +5,10 @@
 const MINUTE = 60 * 1000;
 
 // How long each side has to answer (business rules BR-05, BR-07 and BR-12).
-export const VENDOR_REPLY_MINUTES = 10;
+export const VENDOR_REPLY_MINUTES = 15;
 export const CUSTOMER_REPLY_MINUTES = 10;
 export const READY_HOLD_MINUTES = 60;
+export const COOKED_HOLD_MINUTES = 30; // cooked food goes cold
 
 export const STATUS = {
   PLACED: "PLACED",
@@ -104,6 +105,7 @@ export function respondToOrder(order, answers, now) {
             name: item.name,
             unit: item.unit,
             unitPrice: item.price,
+            isCooked: Boolean(item.isCooked),
             decision: "pending",
           }
         : null,
@@ -166,9 +168,7 @@ export function replyToChanges(order, decisions, now) {
 /**
  * Decides whether a part-filled order is still worth preparing when the
  * customer chose "keep what is available" and then did not reply.
- *
- * TODO (Augustine): this is a business decision, so make it yours.
- * Right now ONE remaining item is enough (BR-09 and question Q5 in the SRS).
+ * One remaining item is enough (BR-09 and question Q5 in the SRS).
  *
  * @returns {boolean} true to continue with a smaller order, false to expire it
  */
@@ -236,6 +236,16 @@ export function getNextStep(order) {
   return NEXT_STEP[order.status] ?? null;
 }
 
+// One order is collected in one go, so any cooked food in it sets the shorter
+// time. Items that are not being supplied do not count.
+export function getHoldMinutes(order) {
+  const hasCookedFood = order.lines.some((line) => {
+    if (line.available) return line.isCooked;
+    return line.substitute?.decision === "accepted" && line.substitute.isCooked;
+  });
+  return hasCookedFood ? COOKED_HOLD_MINUTES : READY_HOLD_MINUTES;
+}
+
 // The caller says which step it expects. If two taps arrive, the second one
 // no longer matches and is refused instead of skipping a stage.
 export function advanceOrder(order, expectedStep, now) {
@@ -246,7 +256,7 @@ export function advanceOrder(order, expectedStep, now) {
     expectedStep === STATUS.READY
       ? {
           // Someone who asked to come at 5 pm is not late at 4 pm.
-          holdUntil: Math.max(now, order.collectAt) + READY_HOLD_MINUTES * MINUTE,
+          holdUntil: Math.max(now, order.collectAt) + getHoldMinutes(order) * MINUTE,
         }
       : {};
   return moveTo(order, expectedStep, "vendor", now, "", changes);

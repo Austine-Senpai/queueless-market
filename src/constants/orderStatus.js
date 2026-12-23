@@ -4,7 +4,7 @@ import { colors } from "./styles";
 // colour, so nobody has to tell colours apart to use the app.
 export const STATUS_INFO = {
   PLACED: { label: "Waiting for stall", color: colors.info, background: colors.infoSoft },
-  AWAITING_CUSTOMER: { label: "Waiting for customer", color: "#6B4E00", background: colors.attentionSoft },
+  AWAITING_CUSTOMER: { label: "Waiting for customer", color: colors.attentionText, background: colors.attentionSoft },
   CONFIRMED: { label: "Confirmed", color: colors.primary, background: colors.primarySoft },
   PREPARING: { label: "Being prepared", color: colors.primary, background: colors.primarySoft },
   READY: { label: "Ready to collect", color: colors.onPrimary, background: colors.primary },

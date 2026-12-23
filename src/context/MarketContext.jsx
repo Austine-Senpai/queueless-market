@@ -329,7 +329,7 @@ export function MarketProvider({ children }) {
           ...current,
           orders: current.orders.map((item) => (item.id === orderId ? result.order : item)),
           items: current.items.map((item) =>
-            goneIds.includes(item.id) ? { ...item, available: false } : item
+            goneIds.includes(item.id) ? { ...item, available: false, runningLow: false } : item
           ),
         },
       };

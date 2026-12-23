@@ -60,6 +60,9 @@ export default function Stall() {
               <Text style={styles.muted}>
                 {formatNaira(item.price)} {item.unit}
               </Text>
+              {item.available && item.runningLow && (
+                <Text style={styles.warning}>Running low, may sell out</Text>
+              )}
             </View>
             {item.available ? (
               <Stepper

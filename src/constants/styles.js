@@ -13,6 +13,7 @@ export const colors = {
   onPrimary: "#FFFFFF",
   attention: "#F4B400", // yellow: someone is waiting for you
   attentionSoft: "#FFF3CF",
+  attentionText: "#6B4E00",
   danger: "#A8261C",
   dangerSoft: "#FBE4E1",
   info: "#1F4E8C",
@@ -28,6 +29,7 @@ export const styles = StyleSheet.create({
   text: { fontSize: 16, lineHeight: 23, color: colors.text },
   strong: { fontSize: 16, fontWeight: "700", color: colors.text },
   muted: { fontSize: 14, lineHeight: 20, color: colors.muted },
+  warning: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.attentionText },
   money: { fontSize: 16, fontWeight: "700", color: colors.text, fontVariant: ["tabular-nums"] },
   struck: { textDecorationLine: "line-through", color: colors.muted, fontWeight: "400" },
   card: {

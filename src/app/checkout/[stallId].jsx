@@ -11,7 +11,7 @@ import { styles } from "../../constants/styles";
 import { useMarket } from "../../context/MarketContext";
 import { formatNaira } from "../../logic/format";
 import { findBasketProblems } from "../../logic/marketRules";
-import { NO_REPLY } from "../../logic/orderRules";
+import { COOKED_HOLD_MINUTES, NO_REPLY } from "../../logic/orderRules";
 
 const COLLECT_OPTIONS = [
   { value: 30, label: "30 min" },
@@ -62,6 +62,10 @@ export default function Checkout() {
   const problems = findBasketProblems(lines, items);
   const total = lines.reduce((sum, line) => sum + line.priceSeen * line.quantity, 0);
 
+  const hasCookedFood = lines.some(
+    (line) => items.find((item) => item.id === line.itemId)?.isCooked
+  );
+
   async function submit() {
     if (!noReplyChoice) {
       setError("Choose what should happen if something runs out and you do not reply.");
@@ -109,6 +113,9 @@ export default function Checkout() {
               <Text style={styles.muted}>
                 {formatNaira(line.priceSeen)} {item.unit}
               </Text>
+              {item.available && item.runningLow && (
+                <Text style={styles.warning}>Running low, may sell out</Text>
+              )}
               <Text style={styles.money}>{formatNaira(line.priceSeen * line.quantity)}</Text>
             </View>
             <Stepper
@@ -133,6 +140,12 @@ export default function Checkout() {
         value={collectInMinutes}
         onChange={setCollectInMinutes}
       />
+      {hasCookedFood && (
+        <Text style={[styles.muted, { marginTop: 6 }]}>
+          Your basket has cooked food, so the stall holds the order for only {COOKED_HOLD_MINUTES}{" "}
+          minutes after this time.
+        </Text>
+      )}
       <Choice
         label="If something runs out and you do not reply within 10 minutes"
         options={NO_REPLY_OPTIONS}

@@ -7,7 +7,7 @@ import { useMarket } from "../context/MarketContext";
 import { formatTime } from "../logic/format";
 
 // Not part of the product. These controls stand in for things that are hard to
-// produce on demand: a lost connection and ten minutes of silence.
+// produce on demand: a lost connection and a long silence.
 export default function DemoTools() {
   const { user, now, isOnline, skippedMinutes, setOnline, skipTime, resetData } = useMarket();
 
