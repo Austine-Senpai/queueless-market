@@ -103,13 +103,14 @@ export function submitOrder(data, request, now) {
   };
 }
 
-// Sends orders saved while offline, oldest first. Ones that can no longer be
-// placed stay in the outbox with the reason, so the customer can decide.
-export function sendOutbox(data, now) {
+// Sends the orders one customer saved while offline, oldest first. Ones that
+// can no longer be placed stay saved with the reason, so the customer decides.
+export function sendOutbox(data, customerId, now) {
   let next = { ...data, outbox: [] };
   for (const request of data.outbox) {
-    if (request.problem) {
-      // Already refused once. Only the customer may decide to try again.
+    // Skip other people's orders, and any already refused once: only the
+    // customer may decide to try those again.
+    if (request.customerId !== customerId || request.problem) {
       next = { ...next, outbox: [...next.outbox, request] };
       continue;
     }

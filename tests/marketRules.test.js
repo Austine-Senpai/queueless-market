@@ -59,25 +59,31 @@ test("quantity boundaries: 1 and 50 pass; 0, 51 and 1.5 fail", () => {
 
 test("an order saved offline is sent once, and its 10 minutes start on sending", () => {
   const market = { ...makeMarket(), outbox: [makeRequest()] };
-  const sent = sendOutbox(market, NOW + minutes(30));
+  const sent = sendOutbox(market, "c1", NOW + minutes(30));
   assert.equal(sent.outbox.length, 0);
   assert.equal(sent.orders[0].vendorReplyBy, NOW + minutes(40));
-  assert.equal(sendOutbox(sent, NOW + minutes(31)).orders.length, 1);
+  assert.equal(sendOutbox(sent, "c1", NOW + minutes(31)).orders.length, 1);
 });
 
 test("an offline order with an old price is held for the customer, not placed", () => {
   const market = editItem({ ...makeMarket(), outbox: [makeRequest()] }, "rice", { price: 2300 });
-  const result = sendOutbox(market, NOW);
+  const result = sendOutbox(market, "c1", NOW);
   assert.equal(result.orders.length, 0);
   assert.ok(result.outbox[0].problem);
   // Restoring the price must not send it behind the customer's back.
   const restored = editItem(result, "rice", { price: 2000 });
-  assert.equal(sendOutbox(restored, NOW).orders.length, 0);
+  assert.equal(sendOutbox(restored, "c1", NOW).orders.length, 0);
+});
+
+test("reconnecting sends only your own saved orders", () => {
+  const market = { ...makeMarket(), outbox: [makeRequest()] };
+  assert.equal(sendOutbox(market, "c2", NOW).orders.length, 0);
+  assert.equal(sendOutbox(market, "c2", NOW).outbox.length, 1);
 });
 
 test("an offline order whose collection time has passed is held", () => {
   const market = { ...makeMarket(), outbox: [makeRequest()] };
-  assert.ok(sendOutbox(market, NOW + minutes(61)).outbox[0].problem);
+  assert.ok(sendOutbox(market, "c1", NOW + minutes(61)).outbox[0].problem);
 });
 
 test("nothing expired: the same data object comes back", () => {
