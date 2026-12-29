@@ -1,9 +1,11 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { colors, styles } from "../constants/styles";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { colors, headingFont, styles } from "../constants/styles";
 import { formatNaira, formatTime, minutesLeft } from "../logic/format";
 import { STATUS, getTotal } from "../logic/orderRules";
 import { useMarket } from "../context/MarketContext";
+import { PictureRow } from "./ItemPicture";
 import StatusBadge from "./StatusBadge";
 
 // One order in a list. `role` decides whose name is shown and when it is urgent.
@@ -25,29 +27,39 @@ export default function OrderCard({ order, role }) {
       accessibilityLabel={`Open order ${order.number}`}
       style={({ pressed }) => [
         styles.card,
+        local.card,
         pressed && styles.cardPressed,
-        deadline && { borderColor: colors.attention, borderWidth: 2 },
+        deadline && { borderColor: colors.accent },
       ]}
     >
-      <View style={styles.row}>
-        <Text style={{ fontSize: 22, fontWeight: "800", color: colors.text }}>#{order.number}</Text>
-        <StatusBadge status={order.status} />
-      </View>
-      <View style={[styles.row, { marginTop: 8 }]}>
-        <Text style={[styles.text, styles.fill]}>
-          {role === "vendor" ? order.customerName : order.stallName}
+      <View style={{ padding: 14 }}>
+        <View style={styles.row}>
+          <PictureRow items={order.lines} />
+          <StatusBadge status={order.status} />
+        </View>
+        <View style={[styles.row, { marginTop: 10 }]}>
+          <Text style={[local.name, styles.fill]}>
+            {role === "vendor" ? order.customerName : order.stallName}
+          </Text>
+          <Text style={[styles.money, { fontSize: 18 }]}>{formatNaira(getTotal(order))}</Text>
+        </View>
+        <Text style={styles.muted}>
+          Order #{order.number}, {order.lines.length} {order.lines.length === 1 ? "item" : "items"},
+          collect at {formatTime(order.collectAt)}
         </Text>
-        <Text style={styles.money}>{formatNaira(getTotal(order))}</Text>
       </View>
-      <Text style={styles.muted}>
-        {order.lines.length} {order.lines.length === 1 ? "item" : "items"} · collect at{" "}
-        {formatTime(order.collectAt)}
-      </Text>
       {deadline && (
-        <Text style={[styles.strong, { marginTop: 6 }]}>
-          Reply within {minutesLeft(deadline, now)} min
-        </Text>
+        <View style={local.deadline}>
+          <MaterialIcons name="timer" size={20} color={colors.text} />
+          <Text style={styles.strong}>Reply within {minutesLeft(deadline, now)} min</Text>
+        </View>
       )}
     </Pressable>
   );
 }
+
+const local = StyleSheet.create({
+  card: { padding: 0, overflow: "hidden" },
+  name: { ...headingFont, fontSize: 20, lineHeight: 26, color: colors.text },
+  deadline: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: colors.accent },
+});

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
-import { styles } from "../constants/styles";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { colors, styles } from "../constants/styles";
 import { useMarket } from "../context/MarketContext";
 import { formatNaira, formatTime, minutesLeft } from "../logic/format";
 import {
@@ -9,6 +10,7 @@ import {
 import Button from "./Button";
 import Choice from "./Choice";
 import ConfirmButton from "./ConfirmButton";
+import ItemPicture from "./ItemPicture";
 import Notice from "./Notice";
 import OrderLines from "./OrderLines";
 
@@ -99,6 +101,13 @@ export default function CustomerOrder({ order }) {
             const difference = newPrice - oldPrice;
             return (
               <View key={line.id} style={styles.card}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 }}>
+                  <View style={{ opacity: 0.4 }}>
+                    <ItemPicture item={line} size={56} />
+                  </View>
+                  <MaterialIcons name="arrow-forward" size={24} color={colors.muted} />
+                  <ItemPicture item={line.substitute} size={56} />
+                </View>
                 <Text style={styles.strong}>
                   {line.substitute.name} instead of {line.name}?
                 </Text>

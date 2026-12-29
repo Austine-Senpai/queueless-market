@@ -10,6 +10,7 @@ import {
 import Button from "./Button";
 import Choice from "./Choice";
 import Field from "./Field";
+import ItemPicture from "./ItemPicture";
 import Notice from "./Notice";
 import OrderLines from "./OrderLines";
 
@@ -63,6 +64,7 @@ export default function VendorOrder({ order }) {
             return (
               <View key={line.id} style={styles.card}>
                 <View style={styles.row}>
+                  <ItemPicture item={line} size={48} radius={12} />
                   <Text style={[styles.strong, styles.fill]}>
                     {line.quantity} × {line.name}
                   </Text>

@@ -16,7 +16,7 @@ npx expo start
 - **In a browser:** press `w`.
 
 ```
-npm test        # 37 tests of the order rules
+npm test        # 40 tests of the rules
 npm run lint    # code checks
 ```
 
@@ -55,6 +55,7 @@ Order #1001 has a 15-minute limit from the first time the app opens. To start ag
 - **Expo and Expo Router**: one codebase, and each file in `src/app` is a page. `Stack.Protected` removes pages a role may not open.
 - **React Context**: one shared store is enough for an app this size.
 - **AsyncStorage**: all data is small and is saved as one JSON text.
+- **Drawings inside the app, not photos**: `src/logic/pictures.js` picks one from the item's name, so vendors upload nothing and customers download nothing. An item it does not know gets a basket or a pot.
 - **Node's built-in test runner**: the rules are plain JavaScript, so no test library is needed.
 
 ## Where things are
@@ -65,6 +66,7 @@ src/context     the store, saving, and the simulated server
 src/app         the pages
 src/components  shared pieces of screen
 src/data        sample data
+assets/food     the food drawings
 tests           rule tests
 docs            SRS, costs, test report, logs, diagrams, screenshots
 ```

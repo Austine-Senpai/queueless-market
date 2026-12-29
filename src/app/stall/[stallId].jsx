@@ -1,11 +1,14 @@
-import { Text, View } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import Button from "../../components/Button";
+import { StyleSheet, Text, View } from "react-native";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import Awning from "../../components/Awning";
+import BasketBar from "../../components/BasketBar";
 import EmptyState from "../../components/EmptyState";
+import ItemPicture from "../../components/ItemPicture";
 import Notice from "../../components/Notice";
 import Screen from "../../components/Screen";
+import { Fact } from "../../components/StallCard";
 import Stepper from "../../components/Stepper";
-import { colors, styles } from "../../constants/styles";
+import { colors, getStallColor, headingFont, styles } from "../../constants/styles";
 import { useMarket } from "../../context/MarketContext";
 import { formatNaira } from "../../logic/format";
 
@@ -26,27 +29,39 @@ export default function Stall() {
   const stallItems = items.filter((item) => item.stallId === stall.id);
   const lines = baskets[stall.id] ?? [];
   const total = lines.reduce((sum, line) => sum + line.priceSeen * line.quantity, 0);
+  const color = getStallColor(stall.id);
 
   return (
     <Screen
+      hero={
+        <View>
+          {/* The page takes the stall's own awning colour, header included. */}
+          <Stack.Screen options={{ headerStyle: { backgroundColor: color } }} />
+          <View style={{ backgroundColor: color }}>
+            <View style={local.hero}>
+              <Text style={local.name}>{stall.name}</Text>
+              {stall.description ? <Text style={local.description}>{stall.description}</Text> : null}
+              <View style={local.facts}>
+                <Fact icon="place" text={stall.location} color={colors.onPrimary} />
+                <Fact icon="schedule" text={stall.hours} color={colors.onPrimary} />
+              </View>
+            </View>
+          </View>
+          <Awning color={color} stripe={colors.soft} height={28} />
+        </View>
+      }
       footer={
         lines.length > 0 && (
-          <View style={{ backgroundColor: colors.card, padding: 16, paddingTop: 6, borderTopWidth: 1, borderTopColor: colors.border }}>
-            <Button
-              title={`Review basket · ${formatNaira(total)}`}
-              onPress={() =>
-                router.push({ pathname: "/checkout/[stallId]", params: { stallId: stall.id } })
-              }
-            />
-          </View>
+          <BasketBar
+            count={lines.length}
+            total={total}
+            onPress={() =>
+              router.push({ pathname: "/checkout/[stallId]", params: { stallId: stall.id } })
+            }
+          />
         )
       }
     >
-      <Text style={styles.heading}>{stall.name}</Text>
-      {stall.description ? <Text style={styles.text}>{stall.description}</Text> : null}
-      <Text style={[styles.muted, { marginBottom: 12 }]}>
-        {stall.location} · {stall.hours}
-      </Text>
       {!stall.isOpen && (
         <Notice kind="attention" title="Closed right now" text="You can look around and fill a basket, but orders open when the stall does." />
       )}
@@ -54,12 +69,14 @@ export default function Stall() {
       {stallItems.map((item) => {
         const quantity = lines.find((line) => line.itemId === item.id)?.quantity ?? 0;
         return (
-          <View key={item.id} style={[styles.card, styles.row, !item.available && { opacity: 0.6 }]}>
-            <View style={styles.fill}>
-              <Text style={styles.strong}>{item.name}</Text>
-              <Text style={styles.muted}>
-                {formatNaira(item.price)} {item.unit}
-              </Text>
+          <View key={item.id} style={styles.itemRow}>
+            <View style={!item.available && { opacity: 0.4 }}>
+              <ItemPicture item={item} size={76} radius={18} />
+            </View>
+            <View style={styles.itemText}>
+              <Text style={[styles.strong, { fontSize: 17 }]}>{item.name}</Text>
+              <Text style={styles.money}>{formatNaira(item.price)}</Text>
+              <Text style={styles.muted}>{item.unit}</Text>
               {item.available && item.runningLow && (
                 <Text style={styles.warning}>Running low, may sell out</Text>
               )}
@@ -82,3 +99,10 @@ export default function Stall() {
     </Screen>
   );
 }
+
+const local = StyleSheet.create({
+  hero: { width: "100%", maxWidth: 640, alignSelf: "center", paddingHorizontal: 16, paddingTop: 4, paddingBottom: 16 },
+  name: { ...headingFont, fontSize: 34, lineHeight: 40, color: colors.onPrimary },
+  description: { fontSize: 16, lineHeight: 23, color: colors.onPrimary },
+  facts: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 2, marginTop: 8 },
+});

@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { MaterialIcons } from "@expo/vector-icons";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useTabOptions } from "../../constants/tabs";
 import { useMarket } from "../../context/MarketContext";
 import { STATUS } from "../../logic/orderRules";
@@ -21,7 +21,7 @@ export default function CustomerTabs() {
 
   return (
     <Tabs screenOptions={useTabOptions()}>
-      <Tabs.Screen name="index" options={{ title: "Stalls", tabBarIcon: icon("storefront") }} />
+      <Tabs.Screen name="index" options={{ title: "Stalls", headerTitle: `Hello, ${user?.name.split(" ")[0]}`, tabBarIcon: icon("storefront") }} />
       <Tabs.Screen
         name="basket"
         options={{ title: "Basket", tabBarIcon: icon("shopping-basket"), tabBarBadge: basketCount || undefined }}

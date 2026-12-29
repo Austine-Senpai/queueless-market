@@ -10,7 +10,7 @@
     "android": {
       "package": "com.queueless.market",
       "adaptiveIcon": {
-        "backgroundColor": "#0B5D3B",
+        "backgroundColor": "#C8102E",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }

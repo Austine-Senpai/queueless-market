@@ -29,12 +29,12 @@ const local = StyleSheet.create({
   box: {
     width: 24,
     height: 24,
-    borderRadius: 5,
+    borderRadius: 7,
     borderWidth: 2,
     borderColor: colors.muted,
     alignItems: "center",
     justifyContent: "center",
   },
-  boxChecked: { backgroundColor: colors.primary, borderColor: colors.primary },
+  boxChecked: { backgroundColor: colors.info, borderColor: colors.info },
   tick: { color: colors.onPrimary, fontSize: 15, lineHeight: 18, fontWeight: "800" },
 });

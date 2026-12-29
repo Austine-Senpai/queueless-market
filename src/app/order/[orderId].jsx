@@ -1,12 +1,13 @@
-import { Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import CustomerOrder from "../../components/CustomerOrder";
 import EmptyState from "../../components/EmptyState";
 import OrderHistory from "../../components/OrderHistory";
+import OrderProgress from "../../components/OrderProgress";
 import Screen from "../../components/Screen";
-import StatusBadge from "../../components/StatusBadge";
 import VendorOrder from "../../components/VendorOrder";
-import { styles } from "../../constants/styles";
+import { STATUS_INFO } from "../../constants/orderStatus";
+import { headingFont } from "../../constants/styles";
 import { useMarket } from "../../context/MarketContext";
 import { formatTime } from "../../logic/format";
 import { getRoleInOrder } from "../../logic/orderRules";
@@ -28,19 +29,30 @@ export default function OrderPage() {
     );
   }
 
+  const { label, color, background } = STATUS_INFO[order.status];
+
   return (
     <Screen>
-      <View style={styles.row}>
-        <Text style={[styles.heading, { fontSize: 32 }]}>#{order.number}</Text>
-        <StatusBadge status={order.status} />
+      {/* The number is large because the customer shows it at the stall. */}
+      <View style={[local.ticket, { backgroundColor: background }]}>
+        <Text style={[local.number, { color }]}>#{order.number}</Text>
+        <Text style={[local.status, { color }]}>{label}</Text>
+        <Text style={[local.detail, { color }]}>
+          {role === "vendor" ? order.customerName : order.stallName}, collection planned for{" "}
+          {formatTime(order.collectAt)}
+        </Text>
+        <OrderProgress status={order.status} />
       </View>
-      <Text style={styles.text}>{role === "vendor" ? order.customerName : order.stallName}</Text>
-      <Text style={[styles.muted, { marginBottom: 8 }]}>
-        Collection planned for {formatTime(order.collectAt)}
-      </Text>
 
       {role === "vendor" ? <VendorOrder order={order} /> : <CustomerOrder order={order} />}
       <OrderHistory history={order.history} />
     </Screen>
   );
 }
+
+const local = StyleSheet.create({
+  ticket: { borderRadius: 20, padding: 18, marginBottom: 8 },
+  number: { ...headingFont, fontSize: 48, lineHeight: 54 },
+  status: { ...headingFont, fontSize: 24, lineHeight: 30 },
+  detail: { fontSize: 15, lineHeight: 21 },
+});

@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import Button from "../../components/Button";
 import CheckBox from "../../components/CheckBox";
 import EmptyState from "../../components/EmptyState";
+import ItemPicture from "../../components/ItemPicture";
 import Notice from "../../components/Notice";
 import Screen from "../../components/Screen";
 import { colors, styles } from "../../constants/styles";
@@ -49,15 +50,20 @@ export default function Catalogue() {
         <View key={item.id} style={styles.card}>
           <View style={styles.row}>
             <Pressable
-              style={[styles.fill, { minHeight: 48, justifyContent: "center" }]}
+              style={[styles.fill, { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 12 }]}
               onPress={() => open(item.id)}
               accessibilityRole="button"
               accessibilityLabel={`Edit ${item.name}`}
             >
-              <Text style={styles.strong}>{item.name}</Text>
-              <Text style={styles.muted}>
-                {formatNaira(item.price)} {item.unit}
-              </Text>
+              <View style={!item.available && { opacity: 0.4 }}>
+                <ItemPicture item={item} size={56} />
+              </View>
+              <View style={styles.fill}>
+                <Text style={styles.strong}>{item.name}</Text>
+                <Text style={styles.muted}>
+                  {formatNaira(item.price)} {item.unit}
+                </Text>
+              </View>
             </Pressable>
             <View style={{ alignItems: "center" }}>
               <Switch
@@ -65,7 +71,7 @@ export default function Catalogue() {
                 // New stock has arrived or none is left, so "low" no longer applies.
                 onValueChange={(available) => change(item, { available, runningLow: false })}
                 accessibilityLabel={`${item.name} available`}
-                trackColor={{ true: colors.primary, false: colors.border }}
+                trackColor={{ true: colors.info, false: colors.border }}
                 thumbColor={colors.card}
                 activeThumbColor={colors.card}
               />

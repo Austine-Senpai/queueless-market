@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import Button from "../../components/Button";
 import Choice from "../../components/Choice";
 import EmptyState from "../../components/EmptyState";
+import ItemPicture from "../../components/ItemPicture";
 import Notice from "../../components/Notice";
 import Screen from "../../components/Screen";
 import Stepper from "../../components/Stepper";
@@ -82,7 +83,18 @@ export default function Checkout() {
   }
 
   return (
-    <Screen>
+    <Screen
+      footer={
+        <>
+          <Notice kind="error" text={error} />
+          <Button
+            title={isOnline ? `Place order · ${formatNaira(total)}` : "Save order to send later"}
+            disabled={problems.length > 0 || !stall.isOpen}
+            onPress={submit}
+          />
+        </>
+      }
+    >
       <Text style={styles.heading}>{stall.name}</Text>
       <Text style={[styles.muted, { marginBottom: 12 }]}>{stall.location}</Text>
 
@@ -107,8 +119,9 @@ export default function Checkout() {
         const item = items.find((entry) => entry.id === line.itemId);
         if (!item) return null; // deleted by the stall, and explained in the box above
         return (
-          <View key={line.itemId} style={[styles.card, styles.row]}>
-            <View style={styles.fill}>
+          <View key={line.itemId} style={styles.itemRow}>
+            <ItemPicture item={item} size={60} />
+            <View style={styles.itemText}>
               <Text style={styles.strong}>{item.name}</Text>
               <Text style={styles.muted}>
                 {formatNaira(line.priceSeen)} {item.unit}
@@ -127,9 +140,9 @@ export default function Checkout() {
         );
       })}
 
-      <View style={styles.row}>
+      <View style={[styles.row, { marginTop: 14 }]}>
         <Text style={[styles.strong, { fontSize: 18 }]}>Total</Text>
-        <Text style={[styles.money, { fontSize: 20 }]}>{formatNaira(total)}</Text>
+        <Text style={[styles.money, { fontSize: 22 }]}>{formatNaira(total)}</Text>
       </View>
       <Text style={styles.muted}>You pay the stall directly. This app does not take payments.</Text>
 
@@ -159,12 +172,6 @@ export default function Checkout() {
       {!stall.isOpen && (
         <Notice kind="attention" title="Closed right now" text="Your basket is kept. Order when the stall opens." />
       )}
-      <Notice kind="error" text={error} />
-      <Button
-        title={isOnline ? `Place order · ${formatNaira(total)}` : "Save order to send later"}
-        disabled={problems.length > 0 || !stall.isOpen}
-        onPress={submit}
-      />
     </Screen>
   );
 }

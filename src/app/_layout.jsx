@@ -1,8 +1,11 @@
 import { ActivityIndicator, Text, View } from "react-native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useFonts } from "expo-font";
+import { Gabarito_800ExtraBold } from "@expo-google-fonts/gabarito/800ExtraBold";
 import Button from "../components/Button";
 import { colors, styles } from "../constants/styles";
+import { headerOptions } from "../constants/tabs";
 import { MarketProvider, useMarket } from "../context/MarketContext";
 
 export default function RootLayout() {
@@ -15,13 +18,15 @@ export default function RootLayout() {
 }
 
 function Navigation() {
+  // If the font cannot be read, the app still opens with the phone's own font.
+  const [fontLoaded, fontError] = useFonts({ Gabarito: Gabarito_800ExtraBold });
   const { isLoading, loadError, retryLoad, resetData, user } = useMarket();
 
-  if (isLoading) {
+  if (isLoading || (!fontLoaded && !fontError)) {
     return (
-      <View style={[styles.screen, styles.center]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={[styles.muted, { marginTop: 12 }]}>Opening the market...</Text>
+      <View style={[styles.center, { backgroundColor: colors.primary }]}>
+        <ActivityIndicator size="large" color={colors.onPrimary} />
+        <Text style={[styles.muted, { marginTop: 12, color: colors.onPrimary }]}>Opening the market...</Text>
       </View>
     );
   }
@@ -29,6 +34,7 @@ function Navigation() {
   if (loadError) {
     return (
       <View style={[styles.screen, styles.center]}>
+        <StatusBar style="dark" />
         <Text style={[styles.heading, { textAlign: "center" }]}>Saved data could not be read</Text>
         <Text style={[styles.text, { textAlign: "center" }]}>
           Try again first. Starting over removes the orders saved on this phone.
@@ -42,9 +48,7 @@ function Navigation() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: colors.primary },
-        headerTintColor: colors.onPrimary,
-        headerTitleStyle: { fontWeight: "700" },
+        ...headerOptions,
         contentStyle: { backgroundColor: colors.background },
       }}
     >

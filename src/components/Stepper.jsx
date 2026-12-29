@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { colors } from "../constants/styles";
 import { MAX_QUANTITY } from "../logic/validation";
 
@@ -9,9 +10,9 @@ export default function Stepper({ name, quantity, onChange }) {
         onPress={() => onChange(1)}
         accessibilityRole="button"
         accessibilityLabel={`Add ${name}`}
-        style={[local.button, { width: 72 }]}
+        style={[local.button, local.add]}
       >
-        <Text style={[local.sign, { fontSize: 16 }]}>Add</Text>
+        <Text style={local.addText}>Add</Text>
       </Pressable>
     );
   }
@@ -24,7 +25,7 @@ export default function Stepper({ name, quantity, onChange }) {
         accessibilityLabel={`One less ${name}`}
         style={local.button}
       >
-        <Text style={local.sign}>−</Text>
+        <MaterialIcons name="remove" size={24} color={colors.text} />
       </Pressable>
       <Text style={local.quantity} accessibilityLabel={`${quantity} ${name}`}>
         {quantity}
@@ -36,23 +37,22 @@ export default function Stepper({ name, quantity, onChange }) {
         accessibilityLabel={`One more ${name}`}
         style={[local.button, atMax && { opacity: 0.4 }]}
       >
-        <Text style={local.sign}>+</Text>
+        <MaterialIcons name="add" size={24} color={colors.text} />
       </Pressable>
     </View>
   );
 }
 
 const local = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center" },
+  row: { flexDirection: "row", alignItems: "center", borderRadius: 24, backgroundColor: colors.accent },
   button: {
     width: 48,
     height: 48,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    borderColor: colors.primary,
+    borderRadius: 24,
     alignItems: "center",
     justifyContent: "center",
   },
-  sign: { fontSize: 22, fontWeight: "700", color: colors.primary },
-  quantity: { minWidth: 36, textAlign: "center", fontSize: 17, fontWeight: "700", color: colors.text },
+  add: { width: 76, backgroundColor: colors.accent },
+  addText: { fontSize: 16, fontWeight: "700", color: colors.text },
+  quantity: { minWidth: 32, textAlign: "center", fontSize: 17, fontWeight: "700", color: colors.text },
 });

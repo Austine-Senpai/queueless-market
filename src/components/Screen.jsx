@@ -1,11 +1,17 @@
 import { ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, styles } from "../constants/styles";
 import { useMarket } from "../context/MarketContext";
 import Notice from "./Notice";
 
-// The frame around every page: scrolling, side margins and connection warnings.
-export default function Screen({ children, footer }) {
+/**
+ * The frame around every page: scrolling, side margins and connection warnings.
+ * @param hero    drawn across the full width, above the page content
+ * @param footer  stays at the bottom while the page scrolls
+ */
+export default function Screen({ children, hero, footer }) {
   const { isOnline, saveError, user } = useMarket();
+  const insets = useSafeAreaInsets();
 
   return (
     <View style={styles.screen}>
@@ -18,17 +24,34 @@ export default function Screen({ children, footer }) {
           </Text>
         </View>
       )}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {saveError && (
-          <Notice
-            kind="error"
-            title="Not saved"
-            text="This phone could not save your latest change. Free some storage, then try again."
-          />
-        )}
-        {children}
+      <ScrollView keyboardShouldPersistTaps="handled">
+        {hero}
+        <View style={styles.content}>
+          {saveError && (
+            <Notice
+              kind="error"
+              title="Not saved"
+              text="This phone could not save your latest change. Free some storage, then try again."
+            />
+          )}
+          {children}
+        </View>
       </ScrollView>
-      {footer}
+      {footer ? (
+        <View
+          style={{
+            backgroundColor: colors.card,
+            borderTopWidth: 1,
+            borderTopColor: colors.border,
+            paddingTop: 10,
+            paddingBottom: 10 + insets.bottom,
+          }}
+        >
+          <View style={{ width: "100%", maxWidth: 640, alignSelf: "center", paddingHorizontal: 16 }}>
+            {footer}
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }

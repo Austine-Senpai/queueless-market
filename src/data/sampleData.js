@@ -1,6 +1,6 @@
 // Made-up people, stalls and phone numbers. None of this is real customer data.
-import { NO_REPLY } from "../logic/orderRules";
-import { submitOrder } from "../logic/marketRules";
+import { NO_REPLY } from "../logic/orderRules.js";
+import { submitOrder } from "../logic/marketRules.js";
 
 const HOUR = 60 * 60 * 1000;
 

@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { colors } from "../constants/styles";
 
 /**
@@ -23,7 +24,11 @@ export default function Choice({ label, options, value, onChange, error, inline 
               aria-checked={selected}
               style={[local.option, inline && local.optionInline, selected && local.selected]}
             >
-              <View style={[local.dot, selected && local.dotSelected]} />
+              {inline ? (
+                selected && <MaterialIcons name="check" size={18} color={colors.info} />
+              ) : (
+                <View style={[local.dot, selected && local.dotSelected]} />
+              )}
               <View style={{ flexShrink: 1 }}>
                 <Text style={[local.optionText, selected && { fontWeight: "700" }]}>
                   {option.label}
@@ -40,7 +45,7 @@ export default function Choice({ label, options, value, onChange, error, inline 
 }
 
 const local = StyleSheet.create({
-  label: { fontSize: 15, fontWeight: "600", color: colors.text, marginBottom: 6 },
+  label: { fontSize: 16, fontWeight: "700", color: colors.text, marginBottom: 6 },
   stacked: { gap: 8 },
   inline: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   option: {
@@ -48,17 +53,17 @@ const local = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: colors.border,
-    borderRadius: 10,
-    paddingHorizontal: 12,
+    borderRadius: 14,
+    paddingHorizontal: 14,
     paddingVertical: 10,
     backgroundColor: colors.card,
   },
-  optionInline: { flexGrow: 1, flexBasis: "45%" },
-  selected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  optionInline: { flexGrow: 1, flexBasis: "45%", justifyContent: "center", gap: 6, borderRadius: 24 },
+  selected: { borderColor: colors.info, backgroundColor: colors.infoSoft },
   dot: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: colors.muted },
-  dotSelected: { borderColor: colors.primary, borderWidth: 6 },
+  dotSelected: { borderColor: colors.info, borderWidth: 6 },
   optionText: { fontSize: 16, color: colors.text },
   detail: { fontSize: 14, lineHeight: 19, color: colors.muted, marginTop: 2 },
   error: { fontSize: 14, color: colors.danger, marginTop: 4 },

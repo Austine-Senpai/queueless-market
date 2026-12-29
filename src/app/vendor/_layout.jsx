@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { MaterialIcons } from "@expo/vector-icons";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useTabOptions } from "../../constants/tabs";
 import { useMarket } from "../../context/MarketContext";
 import { STATUS } from "../../logic/orderRules";
